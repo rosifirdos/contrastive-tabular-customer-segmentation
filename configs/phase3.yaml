@@ -1,0 +1,85 @@
+# Konfigurasi Fase 3 — M1: Contrastive Tabular Encoder (SCARF + NT-Xent)
+# Semua path relatif terhadap root repositori.
+
+seed: 42
+seeds: [42, 43, 44, 45, 46]
+
+paths:
+  processed_dir: data/processed
+  reports_dir: reports/phase3
+  artifacts_dir: data/phase3
+  phase2_reports_dir: reports/phase2
+  phase2_artifacts_dir: data/phase2
+
+data:
+  target: Exited
+
+protocol:
+  # Protokol klaster identik dengan Fase 2 (k=5, K-Means yang sama).
+  k_primary: 5
+  k_candidates: [2, 3, 4, 5, 6, 7, 8]
+  n_init: 20
+  max_iter: 300
+  tol: 0.0001
+  # Metrik geometri/stabilitas di Train; linear probe & profil di Validation.
+  # Test TIDAK disentuh di Fase 3.
+  evaluate_on: validation
+
+method:
+  method_id: M1
+  name: Contrastive Encoder (SCARF + NT-Xent) + K-Means
+
+# Konfigurasi utama dipilih a priori: titik tengah grid PRD (p=0.4, tau=0.2).
+main_config: M1_p04_t02
+
+encoder:
+  hidden_dims: [256, 128, 64]
+  norm: layernorm
+  activation: silu
+  dropout: 0.1
+  projection_hidden_dims: [64]
+  projection_dim: 32
+  epochs: 60
+  batch_size: 256
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  min_learning_rate: 0.00001
+  torch_threads: 1
+
+# Ablasi satu-faktor-di-sekitar-konfigurasi-utama:
+# - variasi p pada tau=0.2  : 0.2, 0.4, 0.6
+# - variasi tau pada p=0.4  : 0.1, 0.2, 0.5
+# Semua konfigurasi dijalankan pada 5 seed yang sama.
+configs:
+  - id: M1_p02_t02
+    p: 0.2
+    tau: 0.2
+    role: ablation_p
+    label: "M1 (p=0.2, tau=0.2)"
+  - id: M1_p04_t01
+    p: 0.4
+    tau: 0.1
+    role: ablation_tau
+    label: "M1 (p=0.4, tau=0.1)"
+  - id: M1_p04_t02
+    p: 0.4
+    tau: 0.2
+    role: main
+    label: "M1 (p=0.4, tau=0.2)"
+  - id: M1_p04_t05
+    p: 0.4
+    tau: 0.5
+    role: ablation_tau
+    label: "M1 (p=0.4, tau=0.5)"
+  - id: M1_p06_t02
+    p: 0.6
+    tau: 0.2
+    role: ablation_p
+    label: "M1 (p=0.6, tau=0.2)"
+
+linear_probe:
+  C: 1.0
+  class_weight: balanced
+  max_iter: 5000
+  solver: lbfgs
+  threshold: 0.5
