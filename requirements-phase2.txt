@@ -1,0 +1,5 @@
+# Fase 2 — Baseline (B1, B2, B3)
+# Instalasi CPU-only PyTorch (sesuai lingkungan eksperimen):
+#   pip install -r requirements-phase2.txt --extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements-phase1.txt
+torch==2.14.1+cpu

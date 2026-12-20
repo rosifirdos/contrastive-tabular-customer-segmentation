@@ -1,0 +1,58 @@
+# Konfigurasi Fase 2 — Baseline B1, B2, B3
+# Semua path relatif terhadap root repositori.
+
+seed: 42
+seeds: [42, 43, 44, 45, 46]
+
+paths:
+  processed_dir: data/processed
+  reports_dir: reports/phase2
+  artifacts_dir: data/phase2
+
+data:
+  target: Exited
+
+protocol:
+  # k utama dipilih dari diagnostik Train-only B1 (lihat laporan) dan DIPAKAI SAMA
+  # untuk semua metode agar perbandingan merepresentasikan kualitas representasi,
+  # bukan perbedaan granularitas klaster. Sensitivitas k dilaporkan terpisah.
+  k_primary: 5
+  k_candidates: [2, 3, 4, 5, 6, 7, 8]
+  n_init: 20
+  max_iter: 300
+  tol: 0.0001
+  # Validasi dipakai untuk metrik pengembangan; Test TIDAK disentuh di Fase 2.
+  evaluate_on: validation
+
+b1:
+  method_id: B1
+  name: Raw scaled + K-Means
+
+b2:
+  method_id: B2
+  name: PCA + K-Means
+  # Jumlah komponen utama = komponen terkecil yang mencapai ambang varians Train.
+  variance_threshold: 0.95
+  sensitivity_components: [2, 5, 8, 9, 10]
+
+b3:
+  method_id: B3
+  name: Autoencoder + K-Means
+  latent_dim: 8
+  hidden_dims: [64, 32]
+  # 400 epoch + patience 40 memberi ruang cukup bagi AE untuk lepas dari plateau
+  # awal; seed 46 pada uji awal masih membaik saat epoch ke-200.
+  epochs: 400
+  batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  early_stopping_patience: 40
+  early_stopping_min_delta: 0.00001
+  torch_threads: 1
+
+linear_probe:
+  C: 1.0
+  class_weight: balanced
+  max_iter: 5000
+  solver: lbfgs
+  threshold: 0.5

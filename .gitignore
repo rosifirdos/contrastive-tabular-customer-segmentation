@@ -25,3 +25,5 @@ wandb/
 *.pt
 *.pth
 *.ckpt
+# Bobot baseline B3 kecil (~34 KB per seed) dan diperlukan notebook Fase 2 untuk verifikasi ulang.
+!data/phase2/models/*.pt
