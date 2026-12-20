@@ -1,0 +1,5 @@
+# Fase 4 - Evaluasi final (Test holdout), UMAP, profil, HDBSCAN
+# Instalasi CPU-only PyTorch (sesuai lingkungan eksperimen):
+#   pip install -r requirements-phase4.txt --extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements-phase2.txt
+umap-learn==0.6.1

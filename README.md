@@ -6,7 +6,38 @@ Repositori eksperimen untuk PRD **“Pembelajaran Representasi Kontrastif pada D
 
 **Repository:** <https://github.com/rosifirdos/contrastive-tabular-customer-segmentation>
 
-**Status:** Fase 1 (Data & EDA), **Fase 2 (Baseline B1/B2/B3)**, dan **Fase 3 (M1 Contrastive Encoder + ablasi)** selesai dan tervalidasi. Fase 4–5 belum dijalankan.
+**Status:** Fase 1 (Data & EDA), Fase 2 (Baseline B1/B2/B3), Fase 3 (M1 Contrastive Encoder + ablasi), dan **Fase 4 (Evaluasi final Test holdout, UMAP, profil, failure modes)** selesai dan tervalidasi. Fase 5 (penulisan paper) belum dijalankan.
+
+## Ringkasan Fase 4 — Evaluasi Final Test Holdout, UMAP, Profil, Failure Modes
+
+**Test holdout (1.500 nasabah) dibuka sekali di Fase 4** setelah seluruh model dan hyperparameter dibekukan pada Fase 1–3. Tidak ada fitting pada Test: scaler, PCA, encoder B3/M1, K-Means, linear probe, dan UMAP di-fit pada Train (UMAP lalu `transform` Val/Test); HDBSCAN hanya eksploratif pada Train. Seluruh 5 konfigurasi M1 dari Fase 3 dievaluasi pada Test tanpa pemilihan ulang.
+
+| Family | Metode | Dim | Sil Test ↑ | DBI Test ↓ | ARI Test ↑ | ROC-AUC Test ↑ | F1 Test ↑ | Gap churn Test (pp) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | B1 Raw scaled | 18 | 0,1191 | 2,3896 | **1,0000** | 0,8533 | **0,5935** | 44,15 |
+| Baseline | B2 PCA(10) | 10 | 0,1229 | 2,3368 | 0,8697 | 0,8250 | 0,5459 | 44,53 |
+| Baseline | B3 Autoencoder(8) | 8 | **0,3579** | **1,1548** | 0,3622 | 0,8229 | 0,5463 | 23,61 |
+| Contrastive | **M1 `p=0,4; τ=0,2` (utama)** | 64 | 0,0919 | 2,2743 | 0,2534 | **0,8557** | 0,5778 | 30,07 |
+| Contrastive | M1 `p=0,2; τ=0,2` | 64 | 0,0880 | 2,3514 | 0,2429 | 0,8533 | 0,5797 | 32,49 |
+| Contrastive | M1 `p=0,4; τ=0,1` | 64 | 0,1014 | 2,3927 | 0,2222 | 0,8551 | 0,5804 | 37,46 |
+| Contrastive | M1 `p=0,4; τ=0,5` | 64 | 0,1128 | 2,3650 | 0,5566 | 0,8532 | 0,5798 | 26,25 |
+| Contrastive | M1 `p=0,6; τ=0,2` | 64 | 0,1199 | 2,3113 | 0,5378 | 0,8488 | 0,5746 | 28,83 |
+
+**Temuan kunci.**
+
+- **Acceptance longgar lulus, ketat tidak.** M1 utama lulus kriteria PRD pada Test melalui **ROC-AUC**: 0,8557 > B1 0,8533 (+0,0024; menang 5/5 seed) dan > B2 0,8250 (+0,0307). Namun **F1 Test M1 utama 0,5778 < B1 0,5935** (−0,0157; kalah 0/5 seed), sehingga acceptance ketat (ROC-AUC **dan** F1 di atas B1/B2) yang lulus untuk 3 konfigurasi di Validation **tidak bereplikasi** di Test (0 konfigurasi). Di Test hanya `M1_p04_t02` dan `M1_p04_t01` yang lulus longgar melalui ROC-AUC.
+- **Keunggulan downstream parsial dan menyusut.** ROC-AUC Val→Test M1 utama turun 0,8624→0,8557 dan margin atas B1 menyusut +0,0083→+0,0024; sebaliknya F1 B1 justru naik 0,5783→0,5935 sedangkan M1 turun 0,5830→0,5778. M1 tetap mengalahkan B2 pada ROC-AUC (+0,0307) dan F1 (+0,0319). Keunggulan M1 adalah *ranking* risiko (ROC-AUC), bukan F1 pada threshold tetap 0,5.
+- **Stabilitas klaster tetap kegagalan utama.** ARI Test M1 utama 0,2534 (Train 0,2655) — hampir identik, jadi bukan artefak split — jauh di bawah B1 (1,0000) dan B2 (0,8697). Gap churn Test seed 42 (39,99 pp) turun ke rata-rata 30,07 pp pada 5 seed (B1 44,15; B2 44,53).
+- **Geometri & UMAP:** Silhouette Test M1 0,0919 (terendah), DBI 2,2743; klaster K-Means M1 tumpang tindih di UMAP 2D (siluet klaster 2D −0,056), sedangkan siluet churn 2D sedikit positif (0,023) — gradien risiko halus ada tetapi tidak terpisah oleh K-Means. B3 membentuk pulau kompak (siluet 2D 0,269) yang tidak sejalan dengan churn (−0,004).
+- **Borderline:** pada B1/B2, 20% nasabah terdekat batas klaster berchurn 42,7%/43,0% vs core 17,0%/18,3%; pada M1 utama hanya 24,3% vs 17,7% (+6,7 pp, non-monoton) dan nasabah bersilhouette negatif berchurn 21,9% ≈ rata-rata 20,3% — batas klaster M1 tidak menandai risiko ekstrem.
+- **HDBSCAN eksploratif bukan penyelamat:** 49,0%–80,1% nasabah Train menjadi noise pada 8 kombinasi grid; konfigurasi terpilih (100, 10) ber-noise 80,1%, ARI 5 seed 0,4540 ± 0,0717 dengan jumlah klaster 2–13 antar-seed.
+- **Profil seed 42 (Test):** gradien risiko monoton di Train/Val/Test — churn Test 5,1% → 11,7% → 23,0% → 25,6% → 45,1% dengan median usia 29 → 37 → 38 → 40 → 54 tahun; R5 (senior, produk ≥ 3) dan R4 (usia 37–40, Jerman, tidak aktif, CreditScore rendah) menjadi prioritas retensi. Komposisi klaster belum stabil antar-seed (ARI 0,2534).
+
+- **Laporan naratif:** [`reports/phase4/phase4_report.md`](reports/phase4/phase4_report.md)
+- **Notebook tereksekusi:** [`notebooks/04_evaluation_phase4.ipynb`](notebooks/04_evaluation_phase4.ipynb)
+- **Konfigurasi:** [`configs/phase4.yaml`](configs/phase4.yaml)
+- **Tabel & gambar:** [`reports/phase4/tables/`](reports/phase4/tables/) · [`reports/phase4/figures/`](reports/phase4/figures/)
+- **Artefak (embedding Test, label Test, proba, UMAP, HDBSCAN, metadata):** [`data/phase4/`](data/phase4/)
 
 ## Ringkasan Fase 3 — M1 Contrastive Encoder (SCARF + NT-Xent)
 
@@ -91,7 +122,8 @@ Seluruh baseline dievaluasi dengan **split, 5 seed `[42–46]`, dan `k = 5` yang
 ├── configs/
 │   ├── phase1.yaml                  # seed, path, fitur, split, preprocessing
 │   ├── phase2.yaml                  # protokol baseline, seed, PCA, Autoencoder, probe
-│   └── phase3.yaml                  # protokol M1, grid (p, tau), encoder, ablasi, probe
+│   ├── phase3.yaml                  # protokol M1, grid (p, tau), encoder, ablasi, probe
+│   └── phase4.yaml                  # evaluasi Test holdout, UMAP, borderline, HDBSCAN
 ├── data/
 │   ├── raw/
 │   │   ├── Churn_Modelling.csv      # dataset mentah (diunduh, diverifikasi SHA-256)
@@ -104,25 +136,37 @@ Seluruh baseline dievaluasi dengan **split, 5 seed `[42–46]`, dan `k = 5` yang
 │   │   ├── pca.joblib               # PCA ter-fit hanya pada Train
 │   │   ├── pca_metadata.json
 │   │   └── experiment_metadata.json
-│   └── phase3/
-│       ├── embeddings/              # 5 konfigurasi × 5 seed × Train/Val, 64D float32
-│       ├── clusters/                # label K-Means Train & Val per konfigurasi × seed
-│       ├── models/                  # 25 state dict encoder M1 (± 0,2 MB/run)
+│   ├── phase3/
+│   │   ├── embeddings/              # 5 konfigurasi × 5 seed × Train/Val, 64D float32
+│   │   ├── clusters/                # label K-Means Train & Val per konfigurasi × seed
+│   │   ├── models/                  # 25 state dict encoder M1 (± 0,2 MB/run)
+│   │   └── experiment_metadata.json
+│   └── phase4/
+│       ├── embeddings/              # embedding Test (forward pass model tersimpan)
+│       ├── clusters_test/           # label Test hasil predict K-Means Train
+│       ├── probe_proba/             # probabilitas linear probe Test (metode primer)
+│       ├── umap/                    # koordinat UMAP Train/Val/Test (4 metode)
+│       ├── hdbscan/                 # label HDBSCAN Train 5 seed
 │       └── experiment_metadata.json
 ├── notebooks/
 │   ├── 01_eda_phase1.ipynb          # EDA tereksekusi + verifikasi pipeline
 │   ├── 02_baselines_phase2.ipynb    # analisis baseline tereksekusi + verifikasi ulang
-│   └── 03_contrastive_phase3.ipynb  # analisis M1 + ablasi + verifikasi ulang
+│   ├── 03_contrastive_phase3.ipynb  # analisis M1 + ablasi + verifikasi ulang
+│   └── 04_evaluation_phase4.ipynb   # evaluasi Test, UMAP, profil, failure modes
 ├── reports/
 │   ├── phase1/                      # laporan, 18 tabel, 8 gambar EDA
 │   ├── phase2/
 │   │   ├── phase2_report.md         # laporan Fase 2
 │   │   ├── tables/*.csv             # 18 tabel baseline, sensitivitas, ARI, AE, profil
 │   │   └── figures/*.png            # 8 gambar analisis baseline
-│   └── phase3/
-│       ├── phase3_report.md         # laporan Fase 3
-│       ├── tables/*.csv             # 20 tabel M1, ablasi, acceptance, profil, riwayat
-│       └── figures/*.png            # 9 gambar analisis M1
+│   ├── phase3/
+│   │   ├── phase3_report.md         # laporan Fase 3
+│   │   ├── tables/*.csv             # 20 tabel M1, ablasi, acceptance, profil, riwayat
+│   │   └── figures/*.png            # 9 gambar analisis M1
+│   └── phase4/
+│       ├── phase4_report.md         # laporan Fase 4
+│       ├── tables/*.csv             # 13 tabel Test, acceptance, profil, UMAP, HDBSCAN
+│       └── figures/*.png            # 10 gambar evaluasi final
 ├── scripts/
 │   ├── download_data.py             # unduh/verifikasi dataset mentah
 │   ├── build_eda_notebook.py        # generator notebook EDA
@@ -133,7 +177,10 @@ Seluruh baseline dievaluasi dengan **split, 5 seed `[42–46]`, dan `k = 5` yang
 │   ├── validate_phase2.py           # validasi artefak & konsistensi metrik Fase 2
 │   ├── build_phase3_notebook.py     # generator notebook Fase 3
 │   ├── run_phase3.py                # orkestrasi Fase 3 (eksperimen + notebook)
-│   └── validate_phase3.py           # validasi artefak, reproduksi model, acceptance
+│   ├── validate_phase3.py           # validasi artefak, reproduksi model, acceptance
+│   ├── build_phase4_notebook.py     # generator notebook Fase 4
+│   ├── run_phase4.py                # orkestrasi Fase 4 (evaluasi + notebook)
+│   └── validate_phase4.py           # validasi Test, UMAP, HDBSCAN, profil, notebook
 ├── src/
 │   ├── config.py                    # loader YAML
 │   ├── download.py                  # unduhan + SHA-256
@@ -142,10 +189,41 @@ Seluruh baseline dievaluasi dengan **split, 5 seed `[42–46]`, dan `k = 5` yang
 │   ├── autoencoder.py               # baseline B3: arsitektur & pelatihan Autoencoder
 │   ├── baseline_experiment.py       # orkestrasi eksperimen Fase 2
 │   ├── contrastive.py               # M1: SCARF, encoder, NT-Xent, pelatihan deterministik
-│   └── contrastive_experiment.py    # orkestrasi eksperimen Fase 3 (25 run + analisis)
+│   ├── contrastive_experiment.py    # orkestrasi eksperimen Fase 3 (25 run + analisis)
+│   └── phase4_evaluation.py         # evaluasi Test holdout, profil, borderline, UMAP, HDBSCAN
 ├── requirements-phase1.txt
 ├── requirements-phase2.txt
+├── requirements-phase4.txt
 └── README.md
+```
+
+## Menjalankan ulang Fase 4
+
+Prasyarat: dependensi Fase 1–2 + `umap-learn==0.6.1`.
+
+```bash
+pip install -r requirements-phase4.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+# Evaluasi final Test + UMAP/HDBSCAN + bangun & eksekusi notebook (± 3-6 menit di CPU)
+python scripts/run_phase4.py
+
+# Hanya bangun ulang + eksekusi notebook dari artefak tersimpan (± 25 detik)
+python scripts/run_phase4.py --skip-experiment
+
+# Validasi otomatis: anti-leakage Test, reproduksi 40 run, UMAP, HDBSCAN, profil, borderline
+python scripts/validate_phase4.py
+```
+
+`run_phase4.py` akan:
+
+1. memuat embedding Test dari model Train tersimpan (tanpa fitting pada Test), lalu menjalankan 40 run K-Means + linear probe, profil segmen Test, analisis borderline, HDBSCAN eksploratif, dan UMAP (fit Train, transform Val/Test);
+2. menyimpan 13 tabel, 10 gambar, artefak `data/phase4/`, dan `experiment_metadata.json`;
+3. membangun ulang `notebooks/04_evaluation_phase4.ipynb` dan mengeksekusinya sehingga output tersimpan.
+
+Untuk menjalankan notebook secara interaktif:
+
+```bash
+python -m nbconvert --to notebook --execute --inplace notebooks/04_evaluation_phase4.ipynb
 ```
 
 ## Menjalankan ulang Fase 3
@@ -231,7 +309,7 @@ python -m nbconvert --to notebook --execute --inplace notebooks/01_eda_phase1.ip
 
 Atau buka notebook di Jupyter/VS Code dan pilih kernel Python yang memiliki dependensi terkait.
 
-## Memuat data & artefak untuk Fase 4
+## Memuat data & artefak
 
 ```python
 import numpy as np
@@ -243,30 +321,33 @@ data = load_processed_splits(project_path(cfg, cfg["paths"]["processed_dir"]))
 
 X_train, y_train = data["X_train"], data["y_train"]   # (7000, 18)
 X_val, y_val = data["X_val"], data["y_val"]           # (1500, 18)
-X_test, y_test = data["X_test"], data["y_test"]       # (1500, 18) — terkunci sampai Fase 4
+X_test, y_test = data["X_test"], data["y_test"]       # (1500, 18) — dibuka di Fase 4
 feature_names = data["feature_names"]
 
 # Contoh embedding baseline Fase 2 (latent Autoencoder seed 42)
-Z_b3_train = np.load("data/phase2/embeddings/B3_train.npy")   # (7000, 8)
-Z_b3_val = np.load("data/phase2/embeddings/B3_val.npy")       # (1500, 8)
+Z_b3_train = np.load("data/phase2/embeddings/B3_seed42_train.npy")   # (7000, 8)
+Z_b3_val = np.load("data/phase2/embeddings/B3_seed42_val.npy")       # (1500, 8)
 
 # Contoh embedding M1 utama Fase 3 (p=0.4, tau=0.2, seed 42)
 Z_m1_train = np.load("data/phase3/embeddings/M1_M1_p04_t02_seed42_train.npy")  # (7000, 64)
 Z_m1_val = np.load("data/phase3/embeddings/M1_M1_p04_t02_seed42_val.npy")      # (1500, 64)
+
+# Embedding & label Test hasil Fase 4 (tanpa fitting pada Test)
+Z_m1_test = np.load("data/phase4/embeddings/M1_M1_p04_t02_seed42_test.npy")    # (1500, 64)
+labels_test = np.load("data/phase4/clusters_test/M1_M1_p04_t02_seed42_test.npy")  # (1500,)
 ```
 
-Aturan yang harus dijaga di fase berikutnya:
+Aturan yang dijaga sepanjang Fase 1–4:
 
-- Jangan mengubah split atau melakukan fit ulang scaler/encoder pada Val/Test.
-- Jangan memakai `y_train`/`y_val`/`y_test` saat pelatihan encoder self-supervised.
-- Augmentasi SCARF sebaiknya diterapkan pada level fitur asli/kelompok one-hot, bukan per dummy one-hot.
-- Hindari jitter Gaussian pada `Balance` (lonjakan nol 36%) dan `Age` (batas domain).
-- Gunakan `class_weight="balanced"` (atau setara) untuk linear probe dan laporkan ROC-AUC serta F1.
-- Gunakan modul `src/evaluation.py` dan protokol yang sama dengan Fase 2 agar perbandingan adil.
-- **Test set tetap terkunci sampai Fase 4.**
+- Split 70/15/15 stratified (seed 42) tidak diubah; scaler, PCA, encoder, K-Means, linear probe, dan UMAP di-fit hanya pada Train.
+- `y_train`/`y_val`/`y_test` tidak dipakai saat pelatihan encoder self-supervised (M1/B3).
+- Test dievaluasi **sekali** di Fase 4 setelah model/konfigurasi dibekukan; tidak ada tuning threshold/model pada Test.
+- Augmentasi SCARF diterapkan pada level 10 grup fitur asli (blok one-hot disalin utuh dari donor batch), tanpa jitter pada `Balance`/`Age`.
+- Linear probe memakai `LogisticRegression(C=1.0, class_weight="balanced", solver="lbfgs", max_iter=5000)` dengan threshold 0,5, konsisten dengan Fase 2–3.
+- Metrik geometri/ARI utama dihitung pada Train; nilai Test dilaporkan sebagai evaluasi holdout (geometri/ARI sekunder untuk perbandingan).
 
 ## Catatan dependensi
 
 - `requirements-phase1.txt`: dependensi Fase 1 (NumPy, pandas, scikit-learn, matplotlib, seaborn, Jupyter tooling).
-- `requirements-phase2.txt`: menambahkan **PyTorch CPU** untuk Autoencoder B3 dan encoder kontrastif M1. Notebook Fase 2 dan Fase 3 membutuhkan `torch`.
-- `umap-learn` dan dependensi visualisasi Fase 4 akan ditambahkan saat Fase 4 dimulai.
+- `requirements-phase2.txt`: menambahkan **PyTorch CPU** untuk Autoencoder B3 dan encoder kontrastif M1. Notebook Fase 2–4 membutuhkan `torch`.
+- `requirements-phase4.txt`: menambahkan `umap-learn==0.6.1` untuk visualisasi UMAP dan HDBSCAN (`sklearn`) pada evaluasi final.

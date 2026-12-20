@@ -1,0 +1,2 @@
+method_id,config_id,min_cluster_size,min_samples,ari_mean,ari_std,ari_min,ari_max,n_pairs
+M1_HDBSCAN,M1_p04_t02,100,10,0.4539768001353556,0.07171211709297194,0.3418469464469529,0.5912163380372656,10

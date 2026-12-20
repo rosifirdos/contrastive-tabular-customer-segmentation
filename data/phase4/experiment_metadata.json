@@ -1,0 +1,210 @@
+{
+  "phase": 4,
+  "started_utc": "2026-12-20T10:59:34.748519+00:00",
+  "finished_utc": "2026-12-20T11:08:00.095793+00:00",
+  "duration_seconds": 505.347274,
+  "test_set_used": true,
+  "test_unlocked": true,
+  "test_usage": "single final holdout evaluation; no fitting on Test",
+  "fit_on_test": false,
+  "evaluate_on": [
+    "validation",
+    "test"
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "seed_reference": 42,
+  "k_primary": 5,
+  "kmeans": {
+    "n_init": 20,
+    "max_iter": 300,
+    "tol": 0.0001
+  },
+  "linear_probe": {
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 5000,
+    "solver": "lbfgs",
+    "threshold": 0.5
+  },
+  "n_train": 7000,
+  "n_val": 1500,
+  "n_test": 1500,
+  "n_features": 18,
+  "feature_names": [
+    "CreditScore",
+    "Age",
+    "Tenure",
+    "Balance",
+    "EstimatedSalary",
+    "Geography_France",
+    "Geography_Germany",
+    "Geography_Spain",
+    "Gender_Female",
+    "Gender_Male",
+    "NumOfProducts_1",
+    "NumOfProducts_2",
+    "NumOfProducts_3",
+    "NumOfProducts_4",
+    "HasCrCard_0",
+    "HasCrCard_1",
+    "IsActiveMember_0",
+    "IsActiveMember_1"
+  ],
+  "overall_train_churn_pct": 20.37142857142857,
+  "overall_val_churn_pct": 20.4,
+  "overall_test_churn_pct": 20.333333333333332,
+  "main_config_id": "M1_p04_t02",
+  "ordered_config_ids": [
+    "M1_p04_t02",
+    "M1_p02_t02",
+    "M1_p04_t01",
+    "M1_p04_t05",
+    "M1_p06_t02"
+  ],
+  "primary_methods": [
+    "B1",
+    "B2",
+    "B3",
+    "M1_p04_t02"
+  ],
+  "protocol_notes": {
+    "geometry": "Silhouette & Davies-Bouldin dihitung pada Train (protokol) dan dicek pada Test.",
+    "stability": "ARI pairwise 5 seed dihitung pada label Train dan label Test (hasil predict K-Means Train).",
+    "linear_probe": "LogisticRegression di-fit pada Train; ROC-AUC/F1 dilaporkan pada Validation dan Test.",
+    "profiles": "Median/IQR fitur dihitung pada Test; risk_order diurutkan dari churn Train.",
+    "umap": "UMAP di-fit pada Train saja (seed 42); Val/Test ditransformasi.",
+    "hdbscan": "Eksploratif pada embedding M1 utama Train; bukan bagian acceptance."
+  },
+  "acceptance": {
+    "definition": "Pass bila rata-rata 5 seed mengalahkan B1 dan B2 pada minimal satu metrik downstream (ROC-AUC atau F1), ATAU pada stabilitas (ARI > B1 dan B2). downstream_both = ROC-AUC dan F1 keduanya mengalahkan B1 dan B2.",
+    "validation": {
+      "source": "Phase 3 acceptance_summary.csv (recomputed flags)",
+      "baselines": {
+        "B1": {
+          "roc_auc": 0.854118084978268,
+          "f1": 0.5783132530120482,
+          "ari": 1.0
+        },
+        "B2": {
+          "roc_auc": 0.8225851479620323,
+          "f1": 0.534698521046644,
+          "ari": 0.8761018766178286
+        }
+      },
+      "passed_configs": [
+        "M1_p04_t02",
+        "M1_p02_t02",
+        "M1_p04_t01",
+        "M1_p04_t05"
+      ],
+      "downstream_both_passed_configs": [
+        "M1_p04_t02",
+        "M1_p02_t02",
+        "M1_p04_t01"
+      ],
+      "any_config_passed": true,
+      "main_config_passed": true,
+      "main_config_downstream_both": true
+    },
+    "test": {
+      "baselines": {
+        "B1": {
+          "roc_auc": 0.8533232732011797,
+          "f1": 0.5935162094763092,
+          "ari": 1.0
+        },
+        "B2": {
+          "roc_auc": 0.8250414980451335,
+          "f1": 0.5458768873403019,
+          "ari": 0.8697445919663634
+        }
+      },
+      "passed_configs": [
+        "M1_p04_t02",
+        "M1_p04_t01"
+      ],
+      "downstream_both_passed_configs": [],
+      "any_config_passed": true,
+      "main_config_passed": true,
+      "main_config_downstream_both": false,
+      "main_config_auc_gt_b1": true,
+      "main_config_f1_gt_b1": false,
+      "main_config_n_seeds_auc_gt_b1": 5,
+      "main_config_n_seeds_f1_gt_b1": 0,
+      "best_by_roc_auc": "M1_p04_t02",
+      "best_by_f1": "M1_p04_t01",
+      "best_by_ari": "M1_p04_t05"
+    }
+  },
+  "borderline": {
+    "definition": "margin = jarak centroid terdekat kedua - terdekat pertama (embedding Test, K-Means Train seed 42); Q1 = 20% paling dekat batas.",
+    "n_quantiles": 5
+  },
+  "hdbscan": {
+    "grid_min_cluster_size": [
+      50,
+      100,
+      200,
+      300
+    ],
+    "grid_min_samples": [
+      5,
+      10
+    ],
+    "selected_min_cluster_size": 100,
+    "selected_min_samples": 10,
+    "selected_seed42": {
+      "min_cluster_size": 100.0,
+      "min_samples": 10.0,
+      "n_clusters": 6.0,
+      "n_clustered": 1395.0,
+      "noise_n": 5605.0,
+      "noise_pct": 80.07142857142857,
+      "silhouette_non_noise": 0.1235468827193229,
+      "davies_bouldin_non_noise": 2.334219509473075,
+      "clustered_churn_pct": 16.48745519713262,
+      "noise_churn_pct": 21.338090990187332,
+      "churn_min_pct": 1.0810810810810811,
+      "churn_max_pct": 35.62753036437247,
+      "churn_gap_pct": 34.54644928329139,
+      "largest_cluster_size": 494.0
+    },
+    "seed_stability_ari": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_pairs": 10.0,
+      "mean": 0.4539768001353556,
+      "std": 0.07171211709297194,
+      "min": 0.3418469464469529,
+      "max": 0.5912163380372656
+    }
+  },
+  "umap": {
+    "n_neighbors": 15,
+    "min_dist": 0.1,
+    "metric": "euclidean",
+    "random_state": 42,
+    "n_jobs": 1,
+    "fit_on": "train",
+    "compatibility_layout": true
+  },
+  "library_versions": {
+    "python": "3.10.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.7.2",
+    "torch": "2.14.1+cpu",
+    "umap_learn": "0.6.1"
+  }
+}
