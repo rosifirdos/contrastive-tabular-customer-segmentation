@@ -1,0 +1,10 @@
+Pemeriksaan,Hasil
+Bentuk X_train / X_val / X_test,"(7000, 18) / (1500, 18) / (1500, 18)"
+Dtype matriks fitur,float32
+Dimensi masukan -> keluaran,10 -> 18
+Semua nilai finite (tanpa NaN/Inf),True
+Target tidak ada di fitur,True
+Kolom ID/PII tidak ada di fitur,True
+Split disjoint & mencakup 10.000 baris,True
+Preprocessor di-fit hanya pada Train,"Ya — X_train (7.000 baris), tanpa target"
+Rasio churn Train / Val / Test,20.37% / 20.40% / 20.33%

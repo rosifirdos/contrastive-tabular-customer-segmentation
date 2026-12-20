@@ -1,0 +1,19 @@
+tipe,fitur_hasil_transformasi
+numerik,CreditScore
+numerik,Age
+numerik,Tenure
+numerik,Balance
+numerik,EstimatedSalary
+kategorikal (one-hot),Geography_France
+kategorikal (one-hot),Geography_Germany
+kategorikal (one-hot),Geography_Spain
+kategorikal (one-hot),Gender_Female
+kategorikal (one-hot),Gender_Male
+kategorikal (one-hot),NumOfProducts_1
+kategorikal (one-hot),NumOfProducts_2
+kategorikal (one-hot),NumOfProducts_3
+kategorikal (one-hot),NumOfProducts_4
+kategorikal (one-hot),HasCrCard_0
+kategorikal (one-hot),HasCrCard_1
+kategorikal (one-hot),IsActiveMember_0
+kategorikal (one-hot),IsActiveMember_1

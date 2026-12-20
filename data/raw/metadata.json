@@ -1,0 +1,10 @@
+{
+  "dataset_name": "Bank Customer Churn Modelling",
+  "file": "data/raw/Churn_Modelling.csv",
+  "source_kaggle": "https://www.kaggle.com/datasets/shrutimechlearn/churn-modelling",
+  "download_mirror": "https://raw.githubusercontent.com/sharmaroshan/Churn-Modelling-Dataset/master/Churn_Modelling.csv",
+  "license_note": "Dataset publik untuk tujuan edukasi/riset; bukan data nasabah asli. Kolom identitas (RowNumber, CustomerId, Surname) dibuang sebelum pemodelan.",
+  "sha256": "3996cd1fa372e0db0cd9c0ebac35bbd4e8e3c65fb942bb010c826e7b1eeef0a0",
+  "size_bytes": 684858,
+  "verified_at_utc": "2026-12-20T08:31:30.108579+00:00"
+}

@@ -1,0 +1,3 @@
+BalanceGroup,n,churn_count,share_pct,churn_rate_pct
+Balance = 0,3617,500,36.17,13.823610727121924
+Balance > 0,6383,1537,63.83,24.079586401378663

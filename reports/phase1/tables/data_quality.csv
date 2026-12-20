@@ -1,0 +1,15 @@
+column,dtype,n_missing,missing_pct,n_unique,role
+Age,int64,0,0.0,70,numerik
+Balance,float64,0,0.0,6382,numerik
+CreditScore,int64,0,0.0,460,numerik
+CustomerId,int64,0,0.0,10000,ID (drop)
+EstimatedSalary,float64,0,0.0,9999,numerik
+Exited,int64,0,0.0,2,target
+Gender,object,0,0.0,2,kategorikal
+Geography,object,0,0.0,3,kategorikal
+HasCrCard,int64,0,0.0,2,kategorikal (biner)
+IsActiveMember,int64,0,0.0,2,kategorikal (biner)
+NumOfProducts,int64,0,0.0,4,kategorikal (diskret)
+RowNumber,int64,0,0.0,10000,ID/urutan (drop)
+Surname,object,0,0.0,2932,PII (drop)
+Tenure,int64,0,0.0,11,numerik

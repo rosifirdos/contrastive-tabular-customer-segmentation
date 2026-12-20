@@ -1,0 +1,218 @@
+{
+  "dataset": {
+    "name": "Bank Customer Churn Modelling",
+    "raw_csv": "data/raw/Churn_Modelling.csv",
+    "n_rows": 10000,
+    "n_columns": 14,
+    "target": "Exited"
+  },
+  "features": {
+    "input_features": [
+      "CreditScore",
+      "Age",
+      "Tenure",
+      "Balance",
+      "EstimatedSalary",
+      "Geography",
+      "Gender",
+      "NumOfProducts",
+      "HasCrCard",
+      "IsActiveMember"
+    ],
+    "dropped_columns": [
+      "RowNumber",
+      "CustomerId",
+      "Surname"
+    ],
+    "numerical_features": [
+      "CreditScore",
+      "Age",
+      "Tenure",
+      "Balance",
+      "EstimatedSalary"
+    ],
+    "categorical_features": [
+      "Geography",
+      "Gender",
+      "NumOfProducts",
+      "HasCrCard",
+      "IsActiveMember"
+    ],
+    "n_input_features": 10,
+    "n_output_dimensions": 18,
+    "output_feature_names": [
+      "CreditScore",
+      "Age",
+      "Tenure",
+      "Balance",
+      "EstimatedSalary",
+      "Geography_France",
+      "Geography_Germany",
+      "Geography_Spain",
+      "Gender_Female",
+      "Gender_Male",
+      "NumOfProducts_1",
+      "NumOfProducts_2",
+      "NumOfProducts_3",
+      "NumOfProducts_4",
+      "HasCrCard_0",
+      "HasCrCard_1",
+      "IsActiveMember_0",
+      "IsActiveMember_1"
+    ]
+  },
+  "split": {
+    "seed": 42,
+    "val_size": 0.15,
+    "test_size": 0.15,
+    "stratified_on": "Exited",
+    "summary": {
+      "train": {
+        "n": 7000,
+        "churn_count": 1426,
+        "churn_rate": 0.2037142857142857,
+        "share_of_total": 0.7
+      },
+      "val": {
+        "n": 1500,
+        "churn_count": 306,
+        "churn_rate": 0.204,
+        "share_of_total": 0.15
+      },
+      "test": {
+        "n": 1500,
+        "churn_count": 305,
+        "churn_rate": 0.20333333333333334,
+        "share_of_total": 0.15
+      }
+    }
+  },
+  "preprocessing": {
+    "numeric_imputer": "median",
+    "numeric_transform": "robust",
+    "categorical_imputer": "most_frequent",
+    "categorical_encoder": "OneHotEncoder(handle_unknown=ignore, sparse_output=False)",
+    "fit_on": "train only (X_train, tanpa target)"
+  },
+  "transformed_train_stats": {
+    "CreditScore": {
+      "mean": -0.010808805003762245,
+      "std": 0.7258087396621704,
+      "min": -2.270676612854004,
+      "max": 1.4887218475341797
+    },
+    "Age": {
+      "mean": 0.16653572022914886,
+      "std": 0.8811827898025513,
+      "min": -1.5833333730697632,
+      "max": 4.583333492279053
+    },
+    "Tenure": {
+      "mean": 0.0021142838522791862,
+      "std": 0.5783385634422302,
+      "min": -1.0,
+      "max": 1.0
+    },
+    "Balance": {
+      "mean": -0.16067147254943848,
+      "std": 0.4880697727203369,
+      "min": -0.7578610181808472,
+      "max": 0.9757169485092163
+    },
+    "EstimatedSalary": {
+      "mean": 0.007685042452067137,
+      "std": 0.5839430689811707,
+      "min": -1.003257155418396,
+      "max": 1.0295181274414062
+    },
+    "Geography_France": {
+      "mean": 0.4984285831451416,
+      "std": 0.49999749660491943,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "Geography_Germany": {
+      "mean": 0.25057142972946167,
+      "std": 0.4333421289920807,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "Geography_Spain": {
+      "mean": 0.25099998712539673,
+      "std": 0.43358850479125977,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "Gender_Female": {
+      "mean": 0.44771429896354675,
+      "std": 0.49725863337516785,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "Gender_Male": {
+      "mean": 0.5522857308387756,
+      "std": 0.4972586929798126,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "NumOfProducts_1": {
+      "mean": 0.5070000290870667,
+      "std": 0.49995097517967224,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "NumOfProducts_2": {
+      "mean": 0.45914286375045776,
+      "std": 0.4983278810977936,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "NumOfProducts_3": {
+      "mean": 0.027714285999536514,
+      "std": 0.16415297985076904,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "NumOfProducts_4": {
+      "mean": 0.006142857018858194,
+      "std": 0.07813528180122375,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "HasCrCard_0": {
+      "mean": 0.29257142543792725,
+      "std": 0.4549432396888733,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "HasCrCard_1": {
+      "mean": 0.7074285745620728,
+      "std": 0.4549432396888733,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "IsActiveMember_0": {
+      "mean": 0.4830000102519989,
+      "std": 0.49971088767051697,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "IsActiveMember_1": {
+      "mean": 0.5170000195503235,
+      "std": 0.49971091747283936,
+      "min": 0.0,
+      "max": 1.0
+    }
+  },
+  "checks": {
+    "all_finite": true,
+    "feature_dtype": "float32",
+    "split_sizes": {
+      "train": 7000,
+      "val": 1500,
+      "test": 1500
+    },
+    "target_absent_from_features": true,
+    "pii_columns_absent_from_features": true
+  }
+}

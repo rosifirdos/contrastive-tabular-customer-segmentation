@@ -1,0 +1,48 @@
+# Konfigurasi Fase 1 — Data & EDA
+# Semua path relatif terhadap root repositori.
+
+seed: 42
+
+paths:
+  raw_csv: data/raw/Churn_Modelling.csv
+  raw_metadata: data/raw/metadata.json
+  processed_dir: data/processed
+  reports_dir: reports/phase1
+
+data:
+  dataset_name: Bank Customer Churn Modelling
+  target: Exited
+  # ID / PII / urutan baris: tidak boleh masuk fitur model
+  drop_columns:
+    - RowNumber
+    - CustomerId
+    - Surname
+  # Fitur numerik kontinu
+  numerical_features:
+    - CreditScore
+    - Age
+    - Tenure
+    - Balance
+    - EstimatedSalary
+  # Fitur kategorikal / diskret kardinalitas rendah -> one-hot encoding
+  categorical_features:
+    - Geography
+    - Gender
+    - NumOfProducts
+    - HasCrCard
+    - IsActiveMember
+  test_size: 0.15
+  val_size: 0.15
+
+preprocessing:
+  numeric_imputer_strategy: median
+  # Dipilih berdasarkan bukti EDA: "robust" | "quantile_normal"
+  numeric_transform: robust
+  quantile_n_quantiles: 1000
+  categorical_imputer_strategy: most_frequent
+  one_hot_handle_unknown: ignore
+
+eda:
+  age_bins: [17, 30, 40, 50, 60, 100]
+  age_labels: ["18-30", "31-40", "41-50", "51-60", "61+"]
+  iqr_multiplier: 1.5

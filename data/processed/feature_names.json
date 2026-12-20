@@ -1,0 +1,20 @@
+[
+  "CreditScore",
+  "Age",
+  "Tenure",
+  "Balance",
+  "EstimatedSalary",
+  "Geography_France",
+  "Geography_Germany",
+  "Geography_Spain",
+  "Gender_Female",
+  "Gender_Male",
+  "NumOfProducts_1",
+  "NumOfProducts_2",
+  "NumOfProducts_3",
+  "NumOfProducts_4",
+  "HasCrCard_0",
+  "HasCrCard_1",
+  "IsActiveMember_0",
+  "IsActiveMember_1"
+]
